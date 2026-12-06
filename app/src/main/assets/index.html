@@ -60,6 +60,7 @@
 #doc.outl [data-id],#doc.outl [data-id] *{fill:none!important;stroke:light-dark(#1d1d22,#8a8a96)!important;stroke-width:1px!important;vector-effect:non-scaling-stroke;stroke-dasharray:none!important;opacity:1!important;filter:none!important}
 #doc.outl [clip-path]{clip-path:none!important}
 #doc.outl text,#doc.outl textPath{fill:none!important}
+@media (max-width:440px){header:has(#rotChip:not([hidden])) .logo{display:none}}
 #bOutl.on{background:var(--soft);color:var(--ink)}
 @keyframes ants{to{stroke-dashoffset:-16}}
 .ants{animation:ants .6s linear infinite}
@@ -846,7 +847,7 @@ function renderOvl(){const z=cam.z,sw=1.5/z,o=sel.obj&&findObj(sel.obj),list=sel
   }
   {const z=cam.z;if(gSel&&!(doc.guides||[]).includes(gSel))gSel=null;if(SN.rulers&&SN.showG)for(const g of doc.guides||[])h+=guideLine(gl(g),'#00a2ff',(g===gSel?2:1)/z);
     if(SN.rulers&&gSel){const L=gl(gSel),H=gHandle(gSel);h+=`<line x1="${L.x}" y1="${L.y}" x2="${H.x}" y2="${H.y}" stroke="#00a2ff" stroke-width="${2/z}"/><circle cx="${H.x}" cy="${H.y}" r="${8/z}" fill="#fff" stroke="#00a2ff" stroke-width="${2/z}"/><path d="M${H.x-4/z} ${H.y-2/z}a${4.5/z} ${4.5/z} 0 1 1 ${1/z} ${5/z}" fill="none" stroke="#00a2ff" stroke-width="${1.4/z}"/><circle cx="${L.x}" cy="${L.y}" r="${7/z}" fill="#00a2ff" stroke="#fff" stroke-width="${2/z}"/>`}
-    for(const l of snapLines)h+=l.a==='r'?guideLine(l,'#ff2bd6',1.2/z):l.a==='x'?`<line x1="${l.v}" y1="-100000" x2="${l.v}" y2="100000" stroke="#ff2bd6" stroke-width="${1.2/z}"/>`:`<line x1="-100000" y1="${l.v}" x2="100000" y2="${l.v}" stroke="#ff2bd6" stroke-width="${1.2/z}"/>`;
+    for(const l of snapLines)h+=guideLine(l.a==='r'?l:l.a==='x'?{x:l.v,y:0,ang:90}:{x:0,y:l.v,ang:0},'#ff2bd6',1.2/z);
     if(snapMark)h+=`<rect x="${snapMark.x-6/z}" y="${snapMark.y-6/z}" width="${12/z}" height="${12/z}" fill="none" stroke="#ff2bd6" stroke-width="${2/z}"/>`;
     if(tool==='measure'&&meas){const a=meas.a,b=meas.b;h+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fff" stroke-width="${4/z}"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ff2bd6" stroke-width="${1.6/z}"/><circle cx="${a.x}" cy="${a.y}" r="${4/z}" fill="#ff2bd6"/><circle cx="${b.x}" cy="${b.y}" r="${4/z}" fill="#ff2bd6"/>`;
       const U=uk(),t=fmtU(Math.hypot(b.x-a.x,b.y-a.y)*U.k)+' '+U.lbl,mx=(a.x+b.x)/2,my=(a.y+b.y)/2-12/z;h+=`<g transform="translate(${mx} ${my}) rotate(${-cam.r}) scale(${1/z})"><rect x="${-t.length*3.6-8}" y="-12" width="${t.length*7.2+16}" height="22" rx="6" fill="#111"/><text x="0" y="4" fill="#fff" font-size="12" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">${esc(t)}</text></g>`}
@@ -886,7 +887,8 @@ function setGl(g,x,y,ang){ang=((ang%180)+180)%180;if(ang>179.95)ang=0;for(const 
 function gDist(g,p){const L=gl(g),c=Math.cos(L.ang*RAD_),s=Math.sin(L.ang*RAD_);return Math.abs(-(p.x-L.x)*s+(p.y-L.y)*c)}
 function gProj(g,p){const L=gl(g),c=Math.cos(L.ang*RAD_),s=Math.sin(L.ang*RAD_),t=(p.x-L.x)*c+(p.y-L.y)*s;return{x:L.x+t*c,y:L.y+t*s}}
 function gHandle(g){const L=gl(g),d=64/cam.z;return{x:L.x+Math.cos(L.ang*RAD_)*d,y:L.y+Math.sin(L.ang*RAD_)*d}}
-function guideLine(L,col,w){const c=Math.cos(L.ang*RAD_)*1e5,s=Math.sin(L.ang*RAD_)*1e5;return`<line x1="${L.x-c}" y1="${L.y-s}" x2="${L.x+c}" y2="${L.y+s}" stroke="${col}" stroke-width="${w}"/>`}
+function viewSpan(){const r=svg.getBoundingClientRect(),P=[toDoc(r.left,r.top),toDoc(r.right,r.top),toDoc(r.left,r.bottom),toDoc(r.right,r.bottom)],cx=(P[0].x+P[3].x)/2,cy=(P[0].y+P[3].y)/2;let R=0;for(const q of P)R=Math.max(R,Math.hypot(q.x-cx,q.y-cy));return{cx,cy,R:R*1.15+10}}
+function guideLine(L,col,w){const V=viewSpan(),dc=Math.cos(L.ang*RAD_),ds=Math.sin(L.ang*RAD_),t=(V.cx-L.x)*dc+(V.cy-L.y)*ds,mx=L.x+dc*t,my=L.y+ds*t;return`<line x1="${mx-dc*V.R}" y1="${my-ds*V.R}" x2="${mx+dc*V.R}" y2="${my+ds*V.R}" stroke="${col}" stroke-width="${w}"/>`}
 let gDupD=null;function gDupDist(){if(gDupD==null)gDupD=Math.max(1,Math.round(40/cam.z));return gDupD}
 function fmtAng(a){a=((a%180)+180)%180;return(Math.round(a*10)/10).toString().replace('.',',')+'°'}
 const anySnap=()=>SN.grid||SN.points||SN.smart||SN.center||(SN.guides&&SN.rulers);
