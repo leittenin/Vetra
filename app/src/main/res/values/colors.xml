@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="vetra_bg">#F4F4F6</color>
+    <color name="vetra_ink">#111111</color>
+    <color name="vetra_accent">#2F6BFF</color>
+</resources>
